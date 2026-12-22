@@ -13,4 +13,6 @@ $(call inherit-product, vendor/omni/config/common.mk)
 # ro.hardware must be sun8i so that init imports init.recovery.sun8i.rc
 # (the modules that bring up display/touch/nand live there).
 PRODUCT_DEFAULT_PROPERTY_OVERRIDES += \
-    ro.hardware=sun8i
+    ro.hardware=sun8i \
+    persist.sys.usb.config=adb \
+    ro.adb.secure=0

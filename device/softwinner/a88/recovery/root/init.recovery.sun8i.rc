@@ -17,6 +17,21 @@ on init
     write /sys/devices/virtual/bdi/93:0/read_ahead_kb 2048
     write /sys/devices/virtual/bdi/179:0/read_ahead_kb 2048
 
+# Enable ADB by default in TWRP: the A31s kernel (3.3.0) has no configfs, it
+# uses the legacy /sys/class/android_usb/android0 gadget.
+on boot
+    write /sys/class/android_usb/android0/enable 0
+    write /sys/class/android_usb/android0/idVendor 18D1
+    write /sys/class/android_usb/android0/idProduct D001
+    write /sys/class/android_usb/android0/functions adb
+    write /sys/class/android_usb/android0/iManufacturer TECLAST
+    write /sys/class/android_usb/android0/iProduct A88 mini
+    write /sys/class/android_usb/android0/enable 1
+    start adbd
+
+on property:ro.debuggable=1
+    start adbd
+
 service console /sbin/sh
     class core
     console
