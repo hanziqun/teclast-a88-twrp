@@ -44,7 +44,7 @@ BOARD_KERNEL_BASE := 0x40000000
 BOARD_KERNEL_PAGESIZE := 2048
 # Exactly the cmdline stored in the stock A88 recovery.img header. u-boot's
 # boota appends vmalloc/boot_type/partitions=... at boot time.
-BOARD_KERNEL_CMDLINE := console=ttyS0,115200 rw init=/init loglevel=4 ion_reserve=256M
+BOARD_KERNEL_CMDLINE := console=ttyS0,115200 rw init=/init loglevel=4 ion_reserve=256M androidboot.hardware=sun8i
 BOARD_MKBOOTIMG_ARGS := --kernel_offset 0x00008000 --ramdisk_offset 0x01000000 --tags_offset 0x00000100
 TARGET_PREBUILT_KERNEL := $(LOCAL_PATH)/kernel
 

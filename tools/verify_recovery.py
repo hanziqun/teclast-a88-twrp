@@ -11,7 +11,7 @@ Checks that the image matches the boot layout of the stock A88 recovery:
     ramdisk addr   0x41000000  (+ offset 0x01000000)
     tags addr      0x40000100  (+ offset 0x00000100)
     page size      2048
-    cmdline        console=ttyS0,115200 rw init=/init loglevel=4 ion_reserve=256M
+    cmdline        console=ttyS0,115200 rw init=/init loglevel=4 ion_reserve=256M androidboot.hardware=sun8i
     size           <= 33554432 bytes (recovery partition / nandg)
 
 It also decompresses the ramdisk and makes sure the files TWRP needs are in it.
@@ -33,7 +33,7 @@ EXPECTED = {
     "tags_addr": 0x40000100,
     "page_size": 2048,
     "partition_size": 33554432,
-    "cmdline": "console=ttyS0,115200 rw init=/init loglevel=4 ion_reserve=256M",
+    "cmdline": "console=ttyS0,115200 rw init=/init loglevel=4 ion_reserve=256M androidboot.hardware=sun8i",
 }
 
 REQUIRED_RAMDISK_FILES = [
