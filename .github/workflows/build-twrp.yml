@@ -1,0 +1,96 @@
+name: Build TWRP 3.7 (Teclast A88 mini / a88)
+
+# Builds the TWRP 3.7.0_9 recovery image for the Teclast A88 mini quad-core
+# (fiber-a31st512m-t78-a88s, Allwinner A31s / sun6i, kernel 3.3.0) on a
+# GitHub-hosted x86_64 runner, inside the Ubuntu 20.04 container from docker/.
+#
+# Outputs:
+#   * artifact `twrp-a88-recovery` (recovery.img + SHA256SUMS.txt)
+#   * release asset  `twrp-a88-recovery.img` on tag twrp-3.7.0_9-a88
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'device/**'
+      - 'docker/**'
+      - 'tools/**'
+      - 'build_twrp.sh'
+      - '.github/workflows/build-twrp.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: twrp-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build recovery.img
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /usr/local/lib/android \
+            /opt/ghc \
+            /opt/hostedtoolcache/CodeQL \
+            /usr/local/share/boost \
+            /usr/local/share/powershell \
+            /usr/share/swift 2>/dev/null || true
+          df -h /
+
+      - name: Build the builder container
+        run: docker build -t twrp-a88-builder docker/
+
+      - name: Check build inputs
+        run: |
+          (cd device/softwinner/a88 && sha256sum -c BLOBS.sha256)
+          bash -n build_twrp.sh docker/build.sh
+          python3 -m py_compile tools/bootimg.py tools/verify_recovery.py
+
+      - name: Sync sources and build TWRP
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/work" \
+            -e JOBS=4 \
+            -w /work \
+            twrp-a88-builder \
+            ./build_twrp.sh
+
+      - name: Inspect the result
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" out
+          ls -lh out/
+          sha256sum out/twrp-a88-recovery.img | tee out/SHA256SUMS.txt
+
+      - name: Upload recovery image
+        uses: actions/upload-artifact@v4
+        with:
+          name: twrp-a88-recovery
+          path: |
+            out/twrp-a88-recovery.img
+            out/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="twrp-3.7.0_9-a88"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --title "TWRP 3.7.0_9 for Teclast A88 mini (a88 / A31s)" \
+              --notes "TWRP 3.7.0_9 (built on AOSP 6.0.1 + TWRP android-9.0 recovery) for the Teclast A88 mini quad-core (fiber-a31st512m-t78-a88s, Allwinner A31s / sun6i, stock kernel 3.3.0). Flash to /dev/block/nandg (recovery partition)."
+          fi
+          gh release upload "$TAG" out/twrp-a88-recovery.img out/SHA256SUMS.txt --clobber

@@ -1,0 +1,26 @@
+#
+# Loads the kernel modules the recovery needs. Binary-identical modules taken
+# from the A88 mini stock recovery ramdisk (all built for Linux 3.3.0
+# SMP preempt mod_unload modversions ARMv7 p2v8), in the same order as the
+# stock init.rc. hdmi.ko is kept for completeness (it is part of the stock
+# module set and harmless on this board).
+#
+
+on init
+    insmod /nand.ko
+    insmod /touch.ko
+    insmod /keyboard.ko
+    insmod /disp.ko
+    insmod /lcd.ko
+    insmod /hdmi.ko
+
+    write /sys/devices/virtual/bdi/93:0/read_ahead_kb 2048
+    write /sys/devices/virtual/bdi/179:0/read_ahead_kb 2048
+
+service console /sbin/sh
+    class core
+    console
+    disabled
+    user shell
+    group shell log
+    seclabel u:r:shell:s0

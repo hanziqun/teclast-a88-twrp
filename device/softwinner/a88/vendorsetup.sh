@@ -1,0 +1,2 @@
+add_lunch_combo omni_a88-eng
+add_lunch_combo omni_a88-userdebug
