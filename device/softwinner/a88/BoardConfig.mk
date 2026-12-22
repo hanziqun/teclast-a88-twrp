@@ -76,6 +76,10 @@ TW_DEVICE_VERSION := A88
 
 TW_NO_REBOOT_BOOTLOADER := true
 TW_EXCLUDE_TWRPAPP := true
+# Keep the compressed ramdisk small (bash + nano/libssh/libssl/libncurses
+# cost ~0.5 MB); the old Allwinner bootloader is very picky about it.
+TW_EXCLUDE_BASH := true
+TW_EXCLUDE_NANO := true
 # Sunxi disp brightness node used by the stock ROM (0..255).
 TW_BRIGHTNESS_PATH := /sys/devices/virtual/disp/disp/attr/lcd_bl
 TW_MAX_BRIGHTNESS := 255
