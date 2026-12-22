@@ -84,6 +84,13 @@ TW_NO_SCREEN_BLANK := true
 # Internal storage is the separate UDISK partition (nandj), not /data/media.
 # It is declared directly in twrp.fstab, so RECOVERY_SDCARD_ON_DATA is NOT set.
 BOARD_TOUCH_RECOVERY := true
+
+# libtwrpdigest/libssl/libssh link against the platform libcrypto.so. On SDK 23
+# TWRP only relinks libssl into the ramdisk and leaves libcrypto in system/lib,
+# so /sbin/recovery dies at startup with
+#   CANNOT LINK EXECUTABLE: library "libcrypto.so" not found
+# Pull it into /sbin via the official TWRP relink hook.
+TW_RECOVERY_ADDITIONAL_RELINK_FILES += $(TARGET_OUT_SHARED_LIBRARIES)/libcrypto.so
 BOARD_HAS_NO_SELECT_BUTTON := true
 BOARD_SUPPRESS_SECURE_ERASE := true
 BOARD_SUPPRESS_EMMC_WIPE := true
