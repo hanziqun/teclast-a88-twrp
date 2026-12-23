@@ -84,6 +84,11 @@ TW_EXCLUDE_NANO := true
 # CJK fallback fonts they need, and boot in Simplified Chinese by default.
 TW_EXTRA_LANGUAGES := true
 TW_DEFAULT_LANGUAGE := zh_CN
+# The stock DroidSansFallback.ttf is 3.7 MB (1.8 MB compressed); the old
+# Allwinner bootloader chokes when the ramdisk grows past ~8 MB. Use a
+# GB2312 subset (6763 hanzi + ASCII + UI punctuation, ~1.1 MB raw) that
+# TW_ADDITIONAL_RES copies over the stock font.
+TW_ADDITIONAL_RES := $(LOCAL_PATH)/twres/fonts
 # Sunxi disp brightness node used by the stock ROM (0..255).
 TW_BRIGHTNESS_PATH := /sys/devices/virtual/disp/disp/attr/lcd_bl
 TW_MAX_BRIGHTNESS := 255
