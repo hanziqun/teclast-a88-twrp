@@ -55,6 +55,42 @@ rm -rf "$DEVICE_PATH"
 mkdir -p "$(dirname "$DEVICE_PATH")"
 cp -a "$ROOT/device/softwinner/a88" "$DEVICE_PATH"
 
+log "Trimming languages from the TWRP theme (keep en, zh_CN, zh_TW)"
+# The stock ramdisk grows past what the old A88 bootloader/kernel can
+# unpack once CJK fonts are added (v7: 10.35 MB ramdisk -> "Initramfs
+# unpacking failed: uncompression error" -> black screen). Drop languages
+# the user does not need, plus the Japanese-only NotoSansCJKjp font, and
+# patch the TWRP gui Android.mk so they are removed from the ramdisk after
+# the theme copy step.
+TW_GUI_MK="bootable/recovery/gui/Android.mk"
+if [ -f "$TW_GUI_MK" ]; then
+    python3 - "$TW_GUI_MK" <<'PYEOF'
+import sys
+p = sys.argv[1]
+s = open(p, encoding="utf-8").read()
+marker = "TW_A88_TRIM_LANGS"
+if marker not in s:
+    needle = "\tcp -fr $(TWRP_THEME_LOC)/* $(TARGET_RECOVERY_ROOT_OUT)$(TWRES_PATH)\n"
+    assert needle in s, "theme copy rule not found in gui/Android.mk"
+    extra = (
+        "\trm -f $(TARGET_RECOVERY_ROOT_OUT)$(TWRES_PATH)/languages/es.xml \\\n"
+        "\t      $(TARGET_RECOVERY_ROOT_OUT)$(TWRES_PATH)/languages/ru.xml \\\n"
+        "\t      $(TARGET_RECOVERY_ROOT_OUT)$(TWRES_PATH)/languages/de.xml \\\n"
+        "\t      $(TARGET_RECOVERY_ROOT_OUT)$(TWRES_PATH)/languages/fr.xml \\\n"
+        "\t      $(TARGET_RECOVERY_ROOT_OUT)$(TWRES_PATH)/languages/it.xml \\\n"
+        "\t      $(TARGET_RECOVERY_ROOT_OUT)$(TWRES_PATH)/languages/pt_BR.xml \\\n"
+        "\t      $(TARGET_RECOVERY_ROOT_OUT)$(TWRES_PATH)/languages/pt_PT.xml \\\n"
+        "\t      $(TARGET_RECOVERY_ROOT_OUT)$(TWRES_PATH)/languages/ja.xml \\\n"
+        "\t      $(TARGET_RECOVERY_ROOT_OUT)$(TWRES_PATH)/fonts/NotoSansCJKjp-Regular.ttf # " + marker + "\n"
+    )
+    s = s.replace(needle, needle + extra, 1)
+    open(p, "w", encoding="utf-8", newline="\n").write(s)
+    print("patched", p)
+else:
+    print("already patched", p)
+PYEOF
+fi
+
 log "Building recovery image (-j$JOBS)"
 # envsetup.sh/lunch predate `set -u` discipline: run them without it.
 set +eu
