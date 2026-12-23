@@ -24,6 +24,16 @@ on init
     write /sys/devices/virtual/bdi/93:0/read_ahead_kb 2048
     write /sys/devices/virtual/bdi/179:0/read_ahead_kb 2048
 
+    # USB PID used by TWRP's Enable_MTP() for its MTP+ADB composition
+    # (property_get("usb.product.mtpadb", ..., "4EE2") in partitionmanager.cpp).
+    # 18D1:4EE2 has a device-level (no &MI_xx) entry in several Android ADB
+    # driver INFs (e.g. the 2013 Google android_winusb.inf), so Windows binds
+    # WinUSB to the whole composite gadget and never exposes the MTP or ADB
+    # interfaces. 4EE6 only appears as &MI_01 (ADB) in those INFs, so Windows
+    # uses usbccgp: MI_00 (class 6/1/1) gets the inbox wpdmtp MTP driver and
+    # MI_01 gets the ADB driver, making MTP and adb work at the same time.
+    setprop usb.product.mtpadb 4EE6
+
 service console /sbin/sh
     class core
     console
