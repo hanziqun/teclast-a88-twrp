@@ -5,6 +5,13 @@
 # stock init.rc. hdmi.ko is kept for completeness (it is part of the stock
 # module set and harmless on this board).
 #
+# USB/ADB/MTP are handled entirely by TWRP's own init.recovery.usb.rc plus the
+# ro.debuggable / service.adb.root rules in init.rc. Do NOT write the legacy
+# android_usb gadget here as well: doing that in init.recovery.sun8i.rc's
+# "on boot" raced with init.rc's "restart adbd" rule (init.svc.adbd stuck at
+# "stopping") and left the gadget half configured (functions=ffs only, adb
+# unreachable).
+#
 
 on init
     insmod /nand.ko
@@ -16,21 +23,6 @@ on init
 
     write /sys/devices/virtual/bdi/93:0/read_ahead_kb 2048
     write /sys/devices/virtual/bdi/179:0/read_ahead_kb 2048
-
-# Enable ADB by default in TWRP: the A31s kernel (3.3.0) has no configfs, it
-# uses the legacy /sys/class/android_usb/android0 gadget.
-on boot
-    write /sys/class/android_usb/android0/enable 0
-    write /sys/class/android_usb/android0/idVendor 18D1
-    write /sys/class/android_usb/android0/idProduct D001
-    write /sys/class/android_usb/android0/functions adb
-    write /sys/class/android_usb/android0/iManufacturer TECLAST
-    write /sys/class/android_usb/android0/iProduct A88 mini
-    write /sys/class/android_usb/android0/enable 1
-    start adbd
-
-on property:ro.debuggable=1
-    start adbd
 
 service console /sbin/sh
     class core

@@ -80,6 +80,10 @@ TW_EXCLUDE_TWRPAPP := true
 # cost ~0.5 MB); the old Allwinner bootloader is very picky about it.
 TW_EXCLUDE_BASH := true
 TW_EXCLUDE_NANO := true
+# Include the extra TWRP languages (zh_CN, zh_TW, ja) together with the
+# CJK fallback fonts they need, and boot in Simplified Chinese by default.
+TW_EXTRA_LANGUAGES := true
+TW_DEFAULT_LANGUAGE := zh_CN
 # Sunxi disp brightness node used by the stock ROM (0..255).
 TW_BRIGHTNESS_PATH := /sys/devices/virtual/disp/disp/attr/lcd_bl
 TW_MAX_BRIGHTNESS := 255
